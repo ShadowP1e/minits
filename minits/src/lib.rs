@@ -6,3 +6,6 @@ pub use series::{Label, Series};
 
 mod registry;
 pub use registry::{Registry, RestoreError, SeriesId};
+
+mod wal;
+pub use wal::{Frame, FrameError};

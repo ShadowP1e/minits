@@ -2,3 +2,6 @@
 name = "minits"
 version.workspace = true
 edition.workspace = true
+
+[dependencies]
+crc32fast = "1.5.6"
