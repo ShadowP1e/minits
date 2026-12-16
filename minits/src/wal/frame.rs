@@ -11,7 +11,7 @@ pub enum FrameError {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Frame {
-    payload: Vec<u8>,
+    pub payload: Vec<u8>,
 }
 
 // [crc32 4 bytes | len 4 bytes | payload]

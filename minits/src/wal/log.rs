@@ -1,0 +1,120 @@
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Write};
+use std::path::Path;
+
+use crate::{Frame, Record};
+
+pub struct Wal {
+    file: File,
+}
+
+impl Wal {
+    pub fn open(path: &str) -> io::Result<(Self, Vec<Record>)> {
+        if !Path::new(path).exists() {
+            let file = OpenOptions::new().create(true).append(true).open(path)?;
+
+            return Ok((Self { file }, Vec::new()));
+        }
+
+        let buf = fs::read(path)?;
+        let (records, valid_len) = Self::replay(&buf);
+
+        let file = OpenOptions::new().write(true).append(true).open(path)?;
+
+        file.set_len(valid_len as u64)?;
+        file.sync_data()?;
+
+        Ok((Self { file }, records))
+    }
+
+    fn replay(buf: &[u8]) -> (Vec<Record>, usize) {
+        let mut pos = 0;
+        let mut records = Vec::new();
+
+        loop {
+            let Ok((frame, read)) = Frame::decode(&buf[pos..]) else {
+                break;
+            };
+
+            let Ok((rec, _)) = Record::decode(&frame.payload) else {
+                break;
+            };
+
+            records.push(rec);
+            pos += read;
+        }
+
+        (records, pos)
+    }
+
+    pub fn append(&mut self, rec: &Record) -> io::Result<()> {
+        let mut payload = Vec::new();
+        rec.encode(&mut payload);
+
+        let frame_bytes = Frame::new(payload).encode();
+        self.file.write_all(&frame_bytes)
+    }
+
+    pub fn sync(&mut self) -> io::Result<()> {
+        self.file.sync_data()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Label, Point, SeriesId};
+
+    #[test]
+    fn roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("wal");
+
+        let (mut wal, recovered) = Wal::open(path.to_str().unwrap()).unwrap();
+        assert!(recovered.is_empty());
+
+        wal.append(&Record::Series {
+            id: SeriesId(0),
+            labels: vec![
+                Label::new("__name__".to_string(), "cpu.load".to_string()),
+                Label::new("host".to_string(), "web1".to_string()),
+            ],
+        })
+        .unwrap();
+
+        wal.append(&Record::Points {
+            series_id: SeriesId(0),
+            points: vec![
+                Point::new(1_700_000_000_000, 0.75),
+                Point::new(1_700_000_005_000, 0.81),
+            ],
+        })
+        .unwrap();
+
+        wal.sync().unwrap();
+        drop(wal);
+
+        let (_wal, recovered) = Wal::open(path.to_str().unwrap()).unwrap();
+        assert_eq!(recovered.len(), 2);
+        assert_eq!(
+            recovered[0],
+            Record::Series {
+                id: SeriesId(0),
+                labels: vec![
+                    Label::new("__name__".to_string(), "cpu.load".to_string()),
+                    Label::new("host".to_string(), "web1".to_string()),
+                ],
+            }
+        );
+        assert_eq!(
+            recovered[1],
+            Record::Points {
+                series_id: SeriesId(0),
+                points: vec![
+                    Point::new(1_700_000_000_000, 0.75),
+                    Point::new(1_700_000_005_000, 0.81),
+                ],
+            }
+        );
+    }
+}
