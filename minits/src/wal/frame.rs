@@ -33,24 +33,19 @@ impl Frame {
     }
 
     pub fn decode(buf: &[u8]) -> Result<(Self, usize), FrameError> {
-        if buf.len() < 8 {
-            return Err(FrameError::Incomplete);
-        }
+        let (header, rem) = buf.split_at_checked(8).ok_or(FrameError::Incomplete)?;
 
-        let expected_crc: u32 = u32::from_le_bytes(buf[0..4].try_into().unwrap()); // SAFE CHECKING SIZE ABOVE
-        let len: usize = u32::from_le_bytes(buf[4..8].try_into().unwrap()) as usize; // SAFE CHECKING SIZE ABOVE
+        let (crc_bytes, len_bytes) = header.split_at(4);
+        let expected_crc = u32::from_le_bytes(crc_bytes.try_into().unwrap());
+        let len = u32::from_le_bytes(len_bytes.try_into().unwrap()) as usize;
+
         if len > MAX_FRAME_LEN {
             return Err(FrameError::TooLarge);
         }
 
-        let total_len = 8 + len;
-        if buf.len() < total_len {
-            return Err(FrameError::Incomplete);
-        }
+        let (payload, _) = rem.split_at_checked(len).ok_or(FrameError::Incomplete)?;
 
-        let payload = &buf[8..total_len];
         let actual_crc = u32::from_le_bytes(Self::hash(len as u32, payload));
-
         if actual_crc != expected_crc {
             return Err(FrameError::CrcMismatch);
         }
@@ -59,7 +54,7 @@ impl Frame {
             Self {
                 payload: payload.to_vec(),
             },
-            total_len,
+            8 + len,
         ))
     }
 
