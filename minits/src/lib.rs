@@ -3,3 +3,6 @@ pub use point::Point;
 
 mod series;
 pub use series::{Label, Series};
+
+mod registry;
+pub use registry::{Registry, RestoreError, SeriesId};
