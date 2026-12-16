@@ -8,7 +8,6 @@ mod registry;
 pub use registry::{Registry, RestoreError, SeriesId};
 
 mod wal;
-pub use wal::{Frame, FrameError};
+pub use wal::{Frame, FrameError, Record, RecordError, RecordType};
 
-mod varint;
-pub use varint::{get_i64, get_u64, put_i64, put_u64};
+pub mod varint;

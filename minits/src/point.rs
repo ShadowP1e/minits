@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Point {
     pub timestamp: i64, // Milliseconds since epoch, UTC
     pub value: f64,
