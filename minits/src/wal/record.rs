@@ -43,28 +43,32 @@ pub enum Record {
 impl Record {
     pub fn encode(&self, buf: &mut Vec<u8>) {
         match self {
-            Record::Series { id, labels } => {
-                buf.push(self.record_type() as u8);
-                varint::put_u64(buf, id.0 as u64);
-                varint::put_u64(buf, labels.len() as u64);
+            Record::Series { id, labels } => Self::encode_series(buf, *id, labels),
+            Record::Points { series_id, points } => Self::encode_points(buf, *series_id, points),
+        }
+    }
 
-                for label in labels {
-                    varint::put_u64(buf, label.key.len() as u64);
-                    buf.extend_from_slice(label.key.as_bytes());
-                    varint::put_u64(buf, label.value.len() as u64);
-                    buf.extend_from_slice(label.value.as_bytes());
-                }
-            }
-            Record::Points { series_id, points } => {
-                buf.push(self.record_type() as u8);
-                varint::put_u64(buf, series_id.0 as u64);
-                varint::put_u64(buf, points.len() as u64);
+    pub fn encode_series(buf: &mut Vec<u8>, id: SeriesId, labels: &[Label]) {
+        buf.push(RecordType::Series as u8);
+        varint::put_u64(buf, id.0 as u64);
+        varint::put_u64(buf, labels.len() as u64);
 
-                for point in points {
-                    varint::put_i64(buf, point.timestamp);
-                    buf.extend_from_slice(&point.value.to_le_bytes());
-                }
-            }
+        for label in labels {
+            varint::put_u64(buf, label.key.len() as u64);
+            buf.extend_from_slice(label.key.as_bytes());
+            varint::put_u64(buf, label.value.len() as u64);
+            buf.extend_from_slice(label.value.as_bytes());
+        }
+    }
+
+    pub fn encode_points(buf: &mut Vec<u8>, series_id: SeriesId, points: &[Point]) {
+        buf.push(RecordType::Points as u8);
+        varint::put_u64(buf, series_id.0 as u64);
+        varint::put_u64(buf, points.len() as u64);
+
+        for point in points {
+            varint::put_i64(buf, point.timestamp);
+            buf.extend_from_slice(&point.value.to_le_bytes());
         }
     }
 
@@ -140,16 +144,6 @@ impl Record {
             .to_owned();
 
         Ok((s, start_len - buf.len()))
-    }
-
-    pub fn record_type(&self) -> RecordType {
-        match self {
-            Record::Series { id: _, labels: _ } => RecordType::Series,
-            Record::Points {
-                series_id: _,
-                points: _,
-            } => RecordType::Points,
-        }
     }
 }
 
