@@ -9,7 +9,7 @@ pub enum RestoreError {
     Gap,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Copy)]
+#[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
 pub struct SeriesId(pub u32);
 
 pub struct Registry {

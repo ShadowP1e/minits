@@ -11,3 +11,6 @@ mod wal;
 pub use wal::{Frame, FrameError, Record, RecordError, RecordType, Wal};
 
 pub mod varint;
+
+mod memtable;
+pub use memtable::Memtable;
