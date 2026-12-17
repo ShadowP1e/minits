@@ -2,7 +2,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::Path;
 
-use crate::{Frame, Record};
+use crate::{Frame, Label, Point, Record, SeriesId};
 
 pub struct Wal {
     file: File,
@@ -50,7 +50,22 @@ impl Wal {
     pub fn append(&mut self, rec: &Record) -> io::Result<()> {
         let mut payload = Vec::new();
         rec.encode(&mut payload);
+        self.append_payload(payload)
+    }
 
+    pub fn append_series(&mut self, id: SeriesId, labels: &[Label]) -> io::Result<()> {
+        let mut payload = Vec::new();
+        Record::encode_series(&mut payload, id, labels);
+        self.append_payload(payload)
+    }
+
+    pub fn append_points(&mut self, id: SeriesId, points: &[Point]) -> io::Result<()> {
+        let mut payload = Vec::new();
+        Record::encode_points(&mut payload, id, points);
+        self.append_payload(payload)
+    }
+
+    fn append_payload(&mut self, payload: Vec<u8>) -> io::Result<()> {
         let frame_bytes = Frame::new(payload).encode();
         self.file.write_all(&frame_bytes)
     }
