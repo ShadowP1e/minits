@@ -29,6 +29,20 @@ impl Memtable {
     pub fn series_count(&self) -> usize {
         self.data.len()
     }
+
+    pub fn range(&self, series_id: SeriesId, t0: i64, t1: i64) -> Vec<Point> {
+        let mut points = Vec::new();
+
+        let Some(tree) = self.data.get(&series_id) else {
+            return Vec::new();
+        };
+
+        for (&timestamp, &value) in tree.range(t0..=t1) {
+            points.push(Point { timestamp, value });
+        }
+
+        points
+    }
 }
 
 #[cfg(test)]
@@ -43,6 +57,19 @@ mod tests {
 
         assert_eq!(mt.points_count(), 2);
         assert_eq!(mt.series_count(), 1);
+    }
+
+    #[test]
+    fn range() {
+        let mut mt = Memtable::new();
+        mt.insert(SeriesId(0), Point::new(1000, 1.0));
+        mt.insert(SeriesId(0), Point::new(2000, 2.0));
+        mt.insert(SeriesId(0), Point::new(3000, 3.0));
+
+        assert_eq!(mt.range(SeriesId(0), 1000, 3000).len(), 3);
+        assert_eq!(mt.range(SeriesId(0), 1500, 2500).len(), 1);
+        assert_eq!(mt.range(SeriesId(0), 0, 999).len(), 0);
+        assert_eq!(mt.range(SeriesId(9), 0, 9999).len(), 0);
     }
 
     #[test]

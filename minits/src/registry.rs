@@ -66,6 +66,10 @@ impl Registry {
         self.id_to_series.get(id.0 as usize)
     }
 
+    pub fn find(&self, series: &Series) -> Option<SeriesId> {
+        self.series_to_id.get(series).cloned()
+    }
+
     pub fn len(&self) -> usize {
         return self.id_to_series.len();
     }
