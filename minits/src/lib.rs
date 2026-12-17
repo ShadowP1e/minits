@@ -14,3 +14,6 @@ pub mod varint;
 
 mod memtable;
 pub use memtable::Memtable;
+
+mod db;
+pub use db::Db;

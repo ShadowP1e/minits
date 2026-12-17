@@ -26,4 +26,15 @@ impl Series {
         }
         Self { tags }
     }
+
+    pub fn labels(&self) -> Vec<Label> {
+        let mut labels = Vec::new();
+        for (key, value) in &self.tags {
+            labels.push(Label {
+                key: key.clone(),
+                value: value.clone(),
+            });
+        }
+        labels
+    }
 }

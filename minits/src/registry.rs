@@ -25,15 +25,17 @@ impl Registry {
         }
     }
 
-    pub fn get_or_insert(&mut self, series: &Series) -> SeriesId {
+    pub fn get_or_insert(&mut self, series: &Series) -> (SeriesId, bool) {
+        let mut created: bool = false;
         if let Some(&id) = self.series_to_id.get(series) {
-            return id;
+            return (id, created);
         }
 
         let id = SeriesId(self.id_to_series.len() as u32);
         self.id_to_series.push(series.clone());
         self.series_to_id.insert(series.clone(), id);
-        id
+        created = true;
+        (id, created)
     }
 
     pub fn restore(&mut self, id: SeriesId, series: Series) -> Result<(), RestoreError> {
@@ -89,8 +91,8 @@ mod tests {
         let a: Series = make_series(&[("__name__", "cpu.load"), ("host", "web1")]);
         let b: Series = make_series(&[("host", "web1"), ("__name__", "cpu.load")]);
 
-        let id_a: SeriesId = reg.get_or_insert(&a);
-        let id_b: SeriesId = reg.get_or_insert(&b);
+        let (id_a, _) = reg.get_or_insert(&a);
+        let (id_b, _) = reg.get_or_insert(&b);
 
         assert_eq!(id_a, id_b);
     }
@@ -112,7 +114,7 @@ mod tests {
             .collect();
 
         for (expect, series) in tags.iter().enumerate() {
-            assert_eq!(reg.get_or_insert(series), SeriesId(expect as u32));
+            assert_eq!(reg.get_or_insert(series).0, SeriesId(expect as u32));
         }
         assert_eq!(reg.len(), 5);
     }
@@ -121,7 +123,7 @@ mod tests {
     fn get_roundtrip() {
         let mut reg: Registry = Registry::new();
         let series: Series = make_series(&[("__name__", "cpu.load"), ("host", "web1")]);
-        let id: SeriesId = reg.get_or_insert(&series);
+        let id: SeriesId = reg.get_or_insert(&series).0;
 
         assert_eq!(reg.get(id), Some(&series));
     }
@@ -149,10 +151,10 @@ mod tests {
         reg.restore(SeriesId(0), restored.clone()).unwrap();
 
         let again: Series = make_series(&[("host", "web1"), ("__name__", "cpu.load")]);
-        assert_eq!(reg.get_or_insert(&again), SeriesId(0));
+        assert_eq!(reg.get_or_insert(&again).0, SeriesId(0));
 
         let fresh: Series = make_series(&[("__name__", "cpu.load"), ("host", "web2")]);
-        assert_eq!(reg.get_or_insert(&fresh), SeriesId(1));
+        assert_eq!(reg.get_or_insert(&fresh).0, SeriesId(1));
     }
 
     #[test]
