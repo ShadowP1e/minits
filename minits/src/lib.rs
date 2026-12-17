@@ -17,3 +17,6 @@ pub use memtable::Memtable;
 
 mod db;
 pub use db::Db;
+
+mod gorilla;
+pub use gorilla::{BitError, BitReader, BitWriter};
