@@ -7,6 +7,7 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 from tinyflux import MeasurementQuery, Point, TagQuery, TimeQuery, TinyFlux
+from tsink import DataPoint, Label, Row, TimestampPrecision, TsinkStorageBuilder, Value
 
 from minits import Db
 
@@ -111,7 +112,49 @@ def benchmark_tinyflux():
     }
 
 
-def print_results(minits, tinyflux):
+def benchmark_tsink():
+    directory = Path("./bench-tsink")
+    shutil.rmtree(directory, ignore_errors=True)
+
+    builder = TsinkStorageBuilder()
+    builder.with_data_path(str(directory))
+    builder.with_timestamp_precision(TimestampPrecision.MILLISECONDS)
+    db = builder.build()
+
+    labels = [Label(name="host", value="web1")]
+
+    start = time.perf_counter()
+
+    for batch in generate_points():
+        db.insert_rows(
+            [
+                Row(
+                    metric=MEASUREMENT,
+                    labels=labels,
+                    data_point=DataPoint(timestamp=timestamp, value=Value.F64(v=value)),
+                )
+                for timestamp, value in batch
+            ]
+        )
+
+    write_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    result = db.select(MEASUREMENT, labels, 0, START_TIMESTAMP * 2)
+    query_time = time.perf_counter() - start
+
+    count = len(result)
+    db.close()
+
+    return {
+        "write": write_time,
+        "query": query_time,
+        "size": get_directory_size(directory),
+        "count": count,
+    }
+
+
+def print_results(minits, tinyflux, tsink):
     table = Table(
         title=f"Benchmark · {TOTAL_POINTS:,} points",
         box=box.ROUNDED,
@@ -122,38 +165,42 @@ def print_results(minits, tinyflux):
     table.add_column("Metric", style="bold")
     table.add_column("Minits", justify="right", style="green")
     table.add_column("TinyFlux", justify="right", style="yellow")
-    table.add_column("Difference", justify="right", style="bold")
+    table.add_column("Tsink", justify="right", style="magenta")
 
     table.add_row(
         "Write",
         f"{minits['write'] * 1000:.0f} ms",
-        f"{tinyflux['write'] * 1000:.0f} ms",
-        f"{tinyflux['write'] / minits['write']:.1f}x",
+        f"{tinyflux['write'] * 1000:.0f} ms ({tinyflux['write'] / minits['write']:.1f}x)",
+        f"{tsink['write'] * 1000:.0f} ms ({tsink['write'] / minits['write']:.1f}x)",
     )
 
     table.add_row(
         "Query",
         f"{minits['query'] * 1000:.0f} ms",
-        f"{tinyflux['query'] * 1000:.0f} ms",
-        f"{tinyflux['query'] / minits['query']:.1f}x",
+        f"{tinyflux['query'] * 1000:.0f} ms ({tinyflux['query'] / minits['query']:.1f}x)",
+        f"{tsink['query'] * 1000:.0f} ms ({tsink['query'] / minits['query']:.1f}x)",
     )
 
     table.add_row(
         "Disk",
         f"{minits['size'] / TOTAL_POINTS:.1f} B/pt",
-        f"{tinyflux['size'] / TOTAL_POINTS:.1f} B/pt",
-        f"{tinyflux['size'] / minits['size']:.1f}x",
+        f"{tinyflux['size'] / TOTAL_POINTS:.1f} B/pt ({tinyflux['size'] / minits['size']:.1f}x)",
+        f"{tsink['size'] / TOTAL_POINTS:.1f} B/pt ({tsink['size'] / minits['size']:.1f}x)",
     )
 
     console.print()
     console.print(table)
 
+    for name, results in [("minits", minits), ("tinyflux", tinyflux), ("tsink", tsink)]:
+        assert results["count"] == TOTAL_POINTS, f"{name}: {results['count']}"
+
 
 def main():
     minits_results = benchmark_minits()
     tinyflux_results = benchmark_tinyflux()
+    tsink_results = benchmark_tsink()
 
-    print_results(minits_results, tinyflux_results)
+    print_results(minits_results, tinyflux_results, tsink_results)
 
 
 if __name__ == "__main__":

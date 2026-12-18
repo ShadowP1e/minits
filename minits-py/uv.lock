@@ -32,6 +32,7 @@ source = { editable = "." }
 dev = [
     { name = "maturin" },
     { name = "tinyflux" },
+    { name = "tsink" },
 ]
 
 [package.metadata]
@@ -40,6 +41,7 @@ dev = [
 dev = [
     { name = "maturin", specifier = ">=1.16.0" },
     { name = "tinyflux", specifier = ">=1.3.1" },
+    { name = "tsink", specifier = ">=0.10.2" },
 ]
 
 [[package]]
@@ -49,4 +51,17 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e2/1f/52e231088750fb83293699815e17f8d0025bf3ef9e2c55886aea4a2d1ddf/tinyflux-1.3.1.tar.gz", hash = "sha256:3fc1ddbbeedd9a93b3207197525c5b34c1f0d65285ce3fadbe5a2863a6bd8fa0", size = 71919, upload-time = "2026-11-17T19:16:36.347Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e5/a5/ce19d4fd4ce03218d1b6eda41bb1c57a347f71c482403c9f781a031c4b3f/tinyflux-1.3.1-py3-none-any.whl", hash = "sha256:395d7729b2fd64bf9a3fb6834f395774216de27393ad40096f11805767d50878", size = 40145, upload-time = "2026-11-17T19:16:35.117Z" },
+]
+
+[[package]]
+name = "tsink"
+version = "0.10.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/2e/a833790a494a9f69f8766e21c5b528c31e21747568680680d5545b745523/tsink-0.10.2.tar.gz", hash = "sha256:87d8d9dec28c1c9ab61e28a7e152a1bbee10b9e33915823005fa194461bef309", size = 652888, upload-time = "2026-04-30T18:00:52.729Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/a6/0c6813c0a5c0e9d1911cdd0e4faf9ad59372e9652609e78371c6192fb44b/tsink-0.10.2-py3-none-macosx_11_0_arm64.whl", hash = "sha256:704dff3b55d8fc4d4faab9a421ba194468f43d0e7bc74eadf5ffefccbb4c7cc0", size = 2201056, upload-time = "2026-04-30T18:00:46.256Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/73/40dd8b3043d5abb282ff113647ec56cb3e18e5f8a669dbbbd392bff2c0ff/tsink-0.10.2-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7431005d4d4a0552fa6d8d99f4416194e7b7a6dc606f410bcadcd335d45d5ea4", size = 2415292, upload-time = "2026-04-30T18:00:47.625Z" },
+    { url = "https://files.pythonhosted.org/packages/27/9f/172e6bbe463efadf3469f7cc7105055b5f50a5e324f1f4c66423dee63558/tsink-0.10.2-py3-none-manylinux_2_34_x86_64.whl", hash = "sha256:6c9454930ce64106e2e544bee00523e9879efcb5019dc1841acf846c11f4ef76", size = 2665871, upload-time = "2026-04-30T18:00:49.039Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/dc/1f9d4fa74f2f073f9e89ee2bf43210ff3d2eaf849d4940b89db443f27f6a/tsink-0.10.2-py3-none-win_amd64.whl", hash = "sha256:1d79d68f4bfb30096e3b02c9f9350dee464f007bb4e2bd2046b92f6e96d3c230", size = 2344156, upload-time = "2026-04-30T18:00:50.192Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/2f/fe6e7686b44a0efb3227b2845421103862499c3bce2a31f40aad7d611fe9/tsink-0.10.2-py3-none-win_arm64.whl", hash = "sha256:10b49a9158bea9e1c4ea17e7c2984138f8a31ef964d648b8ddab4bfa6269c565", size = 2127878, upload-time = "2026-04-30T18:00:51.407Z" },
 ]

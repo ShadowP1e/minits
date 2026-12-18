@@ -3,5 +3,6 @@ bench-db
 minits-py/.venv
 py-demo-db
 __pycache__
+.DS_Store
 bench-*
 minits-py/python/minits/_core.abi3.so
