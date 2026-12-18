@@ -1,12 +1,13 @@
 // Segment format
-// Series block:
-// [varint u64 series_id]
-// [varint u64 n_labels]
-// n_labels * [[varint u64 klen][key bytes][varint u64 vlen][val bytes]]
-// [varint i64 tmin]
-// [varint i64 tmax]
-// [varint u64 n_chunks]
-// n_chunks * [[varint u64 chunk_len][encode_chunk(payload)]]
+// Blocks:
+//   Series block:
+//   [varint u64 series_id]
+//   [varint u64 n_labels]
+//   n_labels * [[varint u64 klen][key bytes][varint u64 vlen][val bytes]]
+//   [varint i64 tmin]
+//   [varint i64 tmax]
+//   [varint u64 n_chunks]
+//   n_chunks * [[varint u64 chunk_len][encode_chunk(payload)]]
 
 use std::{
     collections::HashMap,
@@ -39,7 +40,6 @@ pub struct SeriesMeta {
 }
 
 pub struct Segment {
-    path: PathBuf,
     data: Vec<u8>,
     series: HashMap<SeriesId, SeriesMeta>,
 }
@@ -94,8 +94,7 @@ fn tmp_path_for(path: &Path) -> PathBuf {
 
 impl Segment {
     pub fn open(path: &Path) -> Result<Self, SegmentError> {
-        let path = path.to_path_buf();
-        let data = fs::read(&path).map_err(|_| SegmentError::Io)?;
+        let data = fs::read(path).map_err(|_| SegmentError::Io)?;
         let mut series = HashMap::new();
 
         let mut buf: &[u8] = &data;
@@ -156,7 +155,11 @@ impl Segment {
             }
         }
 
-        Ok(Self { path, data, series })
+        Ok(Self { data, series })
+    }
+
+    pub fn series_meta(&self) -> &HashMap<SeriesId, SeriesMeta> {
+        &self.series
     }
 
     pub fn read_range(
