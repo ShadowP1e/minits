@@ -1,0 +1,34 @@
+[project]
+name = "minits"
+version = "0.1.0"
+description = "Embedded time-series database: Rust core, Python API"
+readme = "README.md"
+authors = [
+    { name = "Andrey Bakov", email = "a.bakov@edu.centraluniversity.ru" },
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.maturin]
+module-name = "minits._core"
+python-packages = ["minits"]
+python-source = "python"
+features = ["pyo3/extension-module"]
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/**/*.rs" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+]
+
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[dependency-groups]
+dev = [
+    "maturin>=1.16.0",
+    "tinyflux>=1.3.1",
+]

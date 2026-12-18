@@ -16,7 +16,7 @@ mod memtable;
 pub use memtable::Memtable;
 
 mod db;
-pub use db::Db;
+pub use db::{Db, DbError};
 
 pub mod gorilla;
 

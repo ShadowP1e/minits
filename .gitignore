@@ -1,2 +1,7 @@
 /target
 bench-db
+minits-py/.venv
+py-demo-db
+__pycache__
+bench-*
+minits-py/python/minits/_core.abi3.so

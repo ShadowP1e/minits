@@ -1,5 +1,6 @@
 [workspace]
-members = ["minits"]
+members = ["minits", "minits-py"]
+default-members = ["minits"]
 resolver = "3"
 
 [profile.release]
