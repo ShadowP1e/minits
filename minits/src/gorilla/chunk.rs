@@ -8,6 +8,7 @@ use crate::{
     varint,
 };
 
+#[derive(Debug)]
 pub enum ChunkError {
     TrailingBytes,
     UnexpectedEof,
