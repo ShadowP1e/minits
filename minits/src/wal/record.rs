@@ -54,10 +54,8 @@ impl Record {
         varint::put_u64(buf, labels.len() as u64);
 
         for label in labels {
-            varint::put_u64(buf, label.key.len() as u64);
-            buf.extend_from_slice(label.key.as_bytes());
-            varint::put_u64(buf, label.value.len() as u64);
-            buf.extend_from_slice(label.value.as_bytes());
+            varint::put_str(buf, &label.key);
+            varint::put_str(buf, &label.value);
         }
     }
 
@@ -90,10 +88,11 @@ impl Record {
                 let mut labels: Vec<Label> = Vec::new();
 
                 for _ in 0..count {
-                    let (key, read) = Record::read_string(buf)?;
+                    let (key, read) = varint::get_str(buf).map_err(|_| RecordError::InvalidUtf8)?;
                     buf = &buf[read..];
 
-                    let (value, read) = Record::read_string(buf)?;
+                    let (value, read) =
+                        varint::get_str(buf).map_err(|_| RecordError::InvalidUtf8)?;
                     buf = &buf[read..];
 
                     labels.push(Label { key, value });
@@ -127,23 +126,6 @@ impl Record {
         };
 
         Ok((record, start_len - buf.len()))
-    }
-
-    fn read_string(mut buf: &[u8]) -> Result<(String, usize), RecordError> {
-        let start_len = buf.len();
-
-        let (len, read) = varint::get_u64(buf).map_err(|_| RecordError::UnexpectedEof)?;
-        buf = &buf[read..];
-
-        let (bytes, buf) = buf
-            .split_at_checked(len as usize)
-            .ok_or(RecordError::UnexpectedEof)?;
-
-        let s = std::str::from_utf8(bytes)
-            .map_err(|_| RecordError::InvalidUtf8)?
-            .to_owned();
-
-        Ok((s, start_len - buf.len()))
     }
 }
 

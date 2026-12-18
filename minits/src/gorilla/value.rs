@@ -1,4 +1,4 @@
-use crate::{BitError, BitReader, BitWriter};
+use crate::gorilla::bitio::{BitError, BitReader, BitWriter};
 
 pub fn encode_value(
     writer: &mut BitWriter,

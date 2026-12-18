@@ -1,6 +1,7 @@
 use crate::{
-    BitReader, BitWriter, Point,
+    Point,
     gorilla::{
+        bitio::{BitReader, BitWriter},
         timestamp::{decode_timestamp, encode_timestamp},
         value::{decode_value, encode_value},
     },

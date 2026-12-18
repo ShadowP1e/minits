@@ -9,7 +9,7 @@ pub struct Wal {
 }
 
 impl Wal {
-    pub fn open(path: &str) -> io::Result<(Self, Vec<Record>)> {
+    pub fn open(path: &Path) -> io::Result<(Self, Vec<Record>)> {
         if !Path::new(path).exists() {
             let file = OpenOptions::new().create(true).append(true).open(path)?;
 
@@ -85,7 +85,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("wal");
 
-        let (mut wal, recovered) = Wal::open(path.to_str().unwrap()).unwrap();
+        let (mut wal, recovered) = Wal::open(&path).unwrap();
         assert!(recovered.is_empty());
 
         wal.append(&Record::Series {
@@ -109,7 +109,7 @@ mod tests {
         wal.sync().unwrap();
         drop(wal);
 
-        let (_wal, recovered) = Wal::open(path.to_str().unwrap()).unwrap();
+        let (_wal, recovered) = Wal::open(&path).unwrap();
         assert_eq!(recovered.len(), 2);
         assert_eq!(
             recovered[0],

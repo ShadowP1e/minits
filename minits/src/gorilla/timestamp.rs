@@ -11,7 +11,7 @@
 // Учитывая что данный случай прокает либо при ресете временного ряда
 // Либо при изменение на 2^31 для delta-of-delta (Что около 25 дней)
 
-use crate::{BitError, BitReader, BitWriter};
+use crate::gorilla::bitio::{BitError, BitReader, BitWriter};
 
 // -64..= 63
 // -256..= 255

@@ -5,6 +5,7 @@
 pub enum VarintError {
     UnexpectedEof,
     Overflow,
+    InvalidUtf8,
 }
 
 pub fn put_u64(buf: &mut Vec<u8>, mut value: u64) {
@@ -53,6 +54,27 @@ pub fn get_i64(buf: &[u8]) -> Result<(i64, usize), VarintError> {
     let (zigzag, read) = get_u64(buf)?;
     let value = ((zigzag >> 1) as i64) ^ (-((zigzag & 1) as i64));
     Ok((value, read))
+}
+
+pub fn put_str(buf: &mut Vec<u8>, s: &str) {
+    put_u64(buf, s.len() as u64);
+    buf.extend_from_slice(s.as_bytes());
+}
+
+pub fn get_str(buf: &[u8]) -> Result<(String, usize), VarintError> {
+    let (len, read) = get_u64(buf)?;
+    let len = len as usize;
+
+    let rem = &buf[read..];
+    let (bytes, _) = rem
+        .split_at_checked(len)
+        .ok_or(VarintError::UnexpectedEof)?;
+
+    let s = std::str::from_utf8(bytes)
+        .map_err(|_| VarintError::InvalidUtf8)?
+        .to_owned();
+
+    Ok((s, read + len))
 }
 
 #[cfg(test)]

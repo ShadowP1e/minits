@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use crate::{Label, Memtable, Point, Record, Registry, Series, Wal};
 
 #[derive(Debug)]
@@ -13,7 +15,7 @@ pub struct Db {
 }
 
 impl Db {
-    pub fn open(dir: &str) -> Result<Db, DbError> {
+    pub fn open(dir: &Path) -> Result<Db, DbError> {
         let mut registry: Registry = Registry::new();
         let mut memtable: Memtable = Memtable::new();
         let (wal, records) = Wal::open(dir).map_err(|_| DbError::Io)?;
@@ -82,7 +84,7 @@ mod tests {
     #[test]
     fn reopen() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("db").to_str().unwrap().to_string();
+        let path = dir.path().join("db");
 
         let cpu = labels(&[("__name__", "cpu.load"), ("host", "web1")]);
         let mem = labels(&[("__name__", "mem.used"), ("host", "db1")]);
