@@ -1,5 +1,5 @@
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Write};
+use std::io::{self, Seek, SeekFrom, Write};
 use std::path::Path;
 
 use crate::{Frame, Label, Point, Record, SeriesId};
@@ -72,6 +72,13 @@ impl Wal {
 
     pub fn sync(&mut self) -> io::Result<()> {
         self.file.sync_data()
+    }
+
+    pub fn truncate(&mut self) -> io::Result<()> {
+        self.file.set_len(0)?;
+        self.file.seek(SeekFrom::Start(0))?;
+        self.sync()?;
+        Ok(())
     }
 }
 
