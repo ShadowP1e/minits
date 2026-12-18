@@ -43,6 +43,11 @@ impl Memtable {
 
         points
     }
+
+    pub fn take(&mut self) -> HashMap<SeriesId, BTreeMap<i64, f64>> {
+        self.len = 0;
+        std::mem::take(&mut self.data)
+    }
 }
 
 #[cfg(test)]
